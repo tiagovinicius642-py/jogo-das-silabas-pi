@@ -11,6 +11,7 @@
 
 <body>
 <style>
+@import url('https://googleapis.com');
 *{
     box-sizing: border-box;
     margin: 0;
@@ -183,7 +184,19 @@ body{
     align-content: center;
     gap: 6px 12px;
 }
-.silaba{
+
+@font-face {
+    font-family: 'Fredoka';
+    src: url('static/fonts/Fredoka-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+body {
+    font-family: 'Fredoka', Arial, sans-serif;
+}
+
+.silaba {
     width: 48px;
     height: 45px;
     border: none;
@@ -192,11 +205,15 @@ body{
     align-items: center;
     justify-content: center;
     font-size: 14px;
-    font-weight: 900;
+    font-weight: 700;
     cursor: grab;
     touch-action: none;
     user-select: none;
+    color: white;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    font-family: 'Fredoka', sans-serif;
 }
+
 .silaba.arrastando{
     opacity: 0.3;
 }
@@ -406,7 +423,13 @@ body{
         <!-- CONTEÚDO PRINCIPAL -->
         <main class="conteudo">
 
-            <h1>{{ var_palavra }}</h1>
+
+            <img
+                src="static/uploads/tela_cores.png"
+                alt="Imagem do fundo"
+                class="imagem-fundo"
+            >
+
 
             <img
                 src="{{ var_imagem }}"
@@ -433,7 +456,7 @@ body{
                         <div
                             class="silaba"
                             draggable="true"
-                            style="background-color: {{ cor }};"
+                            style="background-color: {{ cor }}; font-family: 'Fredoka', sans-serif;"
                         >
                             {{ silaba }}
                         </div>
@@ -564,7 +587,8 @@ body{
 
                         body: JSON.stringify({
                             puzzle: targetId,
-                            nicho: IdNicho
+                            nicho: IdNicho,
+                            palavra: formedWord
                         })
 
                     })

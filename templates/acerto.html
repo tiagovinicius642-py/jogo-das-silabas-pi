@@ -25,9 +25,17 @@
       </div>
 
       <div class="nome-elemento" id="nomeElemento">
-        BANANA
-      </div>      
-    <button onclick=location.href="" id="botao-proxima" class="botao botao--proxima" type="button">PRÓXIMA <span aria-hidden="true">➜</span></button>
+        {{ formedWord }}
+      </div>
+      <button
+          onclick="location.href='{{ url_for('mostrar_nicho', num=num) }}'"
+          id="botao-proxima"
+          class="botao botao--proxima"
+          type="button">
+
+          PRÓXIMA <span aria-hidden="true">➜</span>
+
+      </button>
     </section>
   </main>
 </body>

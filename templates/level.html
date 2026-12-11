@@ -11,7 +11,6 @@
 
 <body>
 <style>
-@import url('https://googleapis.com');
 *{
     box-sizing: border-box;
     margin: 0;
@@ -25,6 +24,13 @@
     --branco: #fff;
     --amarelo: #ffbd19;
 }
+@font-face {
+    font-family: 'Fredoka-Bold';
+    src: url("{{ url_for('static', filename='Fredoka-Bold.ttf') }}") format('truetype');
+    font-weight: bold;
+    font-style: normal;
+}
+
 html, body{
     width: 100%;
     height: 100%;
@@ -36,8 +42,12 @@ body{
     align-items: center;
     background: #ddd;
     padding: 0;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'Fredoka-Bold', Arial, Helvetica, sans-serif;
 }
+button {
+    font-family: inherit;
+}
+
 .app{
     position: relative;
     isolation: isolate;
@@ -49,6 +59,7 @@ body{
     flex-direction: column;
     background: var(--verde);
 }
+
 .cabecalho{
     position: relative;
     width: 100%;
@@ -104,6 +115,7 @@ body{
     background: var(--fundo);
     border-radius: 30px 30px 0 0;
     overflow: hidden;
+    z-index: -1;
 }
 .categorias{
     position: absolute;
@@ -185,17 +197,6 @@ body{
     gap: 6px 12px;
 }
 
-@font-face {
-    font-family: 'Fredoka';
-    src: url('static/fonts/Fredoka-Bold.ttf') format('truetype');
-    font-weight: 700;
-    font-style: normal;
-}
-
-body {
-    font-family: 'Fredoka', Arial, sans-serif;
-}
-
 .silaba {
     width: 48px;
     height: 45px;
@@ -204,14 +205,18 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 22px !important;
+    font-weight: 500;
     cursor: grab;
     touch-action: none;
     user-select: none;
     color: white;
-    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
-    font-family: 'Fredoka', sans-serif;
+    text-shadow:
+        -1.8px -1.8px 0 #000,
+        1.8px -1.8px 0 #000,
+        -1.8px  1.8px 0 #000,
+        1.8px  1.8px 0 #000;
+    font-family: 'Fredoka-Bold', sans-serif;
 }
 
 .silaba.arrastando{
@@ -273,8 +278,21 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 15px 12px;
-    overflow-y: auto;
+    padding: 10px 8px;
+    overflow: hidden;
+}
+
+.fundo{
+    position: absolute;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    object-fit: fill;
+    z-index: 1;
+
+    pointer-events: none;
 }
 
 .conteudo h1 {
@@ -290,6 +308,41 @@ body {
     object-fit: contain;
     margin: 0 auto 15px;
     display: block;
+}
+
+.prox-imagens{
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.prox-imagens .container{
+    width: 52px;
+    height: 52px;
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    border-radius: 10px;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transform: none;
+}
+
+.prox-imagens .container:first-child{
+    background: #ffe39c;
+    border: 3px solid #d89b00;
+}
+
+.imagem-prox-palavra{
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    margin: 0;
 }
 
 .container {
@@ -368,11 +421,13 @@ body {
     width: 100%;
     display: flex;
     justify-content: center;
+    z-index: 10;
 }
 
 #verificar {
     width: 150px;
     height: 45px;
+    margin-top: -2px !important;
 
     border: none;
     border-radius: 15px;
@@ -380,10 +435,12 @@ body {
     background: var(--verde);
     color: white;
 
-    font-size: 15px;
+    font-size: 25px !important;
     font-weight: bold;
 
     cursor: pointer;
+
+    z-index: 10;
 }
 
 #verificar:active {
@@ -404,32 +461,54 @@ body {
         min-height: 0;
     }
 }
+/* PEQUENO AJUSTE DE POSICIONAMENTO */
+
+.cabecalho h1 {
+    transform: translateY(5px);
+}
+
+.voltar {
+    top: calc(50% + 5px);
+}
+
+.container {
+    transform: translateY(1px);
+}
+
+.imagem-palavra {
+    transform: translateY(10px);
+}
+
 
 </style>
+
     <div class="app">
+        <img src="{{ var_fundo }}" class="fundo" alt="Fundo do jogo">
 
         <!-- CABEÇALHO -->
         <header class="cabecalho">
 
-            <button class="voltar" onclick="history.back()" aria-label="Voltar">
+            <button class="voltar" onclick="location.href='{{ url_for('temas') }}'" aria-label="Voltar">
             </button>
 
-            <h1>{{ meter }}</h1>
-
         </header>
+
+
 
         <!-- IMAGEM ABAIXO DO CABEÇALHO -->
 
         <!-- CONTEÚDO PRINCIPAL -->
         <main class="conteudo">
 
-
-            <img
-                src="static/uploads/tela_cores.png"
-                alt="Imagem do fundo"
-                class="imagem-fundo"
-            >
-
+        <div class="prox-imagens">
+            {% for imagem in lista_imagens %}
+            <div class="container">
+                <img src="{{ imagem }}"
+                     alt="Prox-palavra"
+                     class="imagem-prox-palavra">
+            </div>
+            {% endfor %}
+            </div>
 
             <img
                 src="{{ var_imagem }}"
@@ -456,7 +535,7 @@ body {
                         <div
                             class="silaba"
                             draggable="true"
-                            style="background-color: {{ cor }}; font-family: 'Fredoka', sans-serif;"
+                            style="background-color: {{ cor }};"
                         >
                             {{ silaba }}
                         </div>
@@ -571,7 +650,7 @@ body {
 
             if (formedWord === targetWord) {
 
-                alert('Parabéns! Você formou a palavra correta: ' + formedWord);
+                //alert('Parabéns! Você formou a palavra correta: ' + formedWord);
 
                 // Send a POST request to the backend.
 
@@ -613,7 +692,7 @@ body {
 
                         if (data.success) {
 
-                            window.location.reload();
+                            window.location.href = data.redirect;
 
                         } else {
 
@@ -641,7 +720,7 @@ body {
 
             } else {
 
-                alert('A palavra formada está incorreta. Tente novamente! ' + formedWord);
+                //alert('A palavra formada está incorreta. Tente novamente! ' + formedWord);
 
             }
 

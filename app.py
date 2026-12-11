@@ -6,7 +6,8 @@ from datetime import timedelta
 
 flask = Flask(__name__)
 # Em produção, use uma variável de ambiente; para testes locais, pode usar uma string fixa
-flask.secret_key = os.environ.get("SECRET_KEY", "uma-chave-secreta-fixa-para-dev")
+#flask.secret_key = os.environ.get("SECRET_KEY", "uma-chave-secreta-fixa-para-dev")
+flask.secret_key = os.environ["SECRET_KEY"]
 
 flask.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=3650)
 flask.config['SESSION_COOKIE_HTTPONLY'] = True

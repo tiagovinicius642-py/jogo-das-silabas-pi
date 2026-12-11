@@ -12,6 +12,7 @@ flask.secret_key = os.environ["SECRET_KEY"]
 flask.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=3650)
 flask.config['SESSION_COOKIE_HTTPONLY'] = True
 flask.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+flask.config['SESSION_COOKIE_SECURE'] = True
 
 @flask.before_request
 def inicializar_progresso():

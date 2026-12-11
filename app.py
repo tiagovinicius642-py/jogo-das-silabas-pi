@@ -1,15 +1,22 @@
-from flask import Flask, render_template, request, jsonify, session
+from flask import Flask, render_template, request, jsonify, session, url_for, redirect
 import random
 import model
 import os
+from datetime import timedelta
 
 flask = Flask(__name__)
 # Em produção, use uma variável de ambiente; para testes locais, pode usar uma string fixa
-#flask.secret_key = os.environ.get("SECRET_KEY", "uma-chave-secreta-fixa-para-dev")
-flask.config['SECRET_KEY'] = os.environ['SECRET_KEY']
+flask.secret_key = os.environ.get("SECRET_KEY", "uma-chave-secreta-fixa-para-dev")
+
+flask.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=3650)
+flask.config['SESSION_COOKIE_HTTPONLY'] = True
+flask.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
 @flask.before_request
 def inicializar_progresso():
+  
+  session.permanent = True
+
   if "progresso" not in session:
     session["progresso"] = {
         "frutas": 0,
@@ -17,10 +24,9 @@ def inicializar_progresso():
         "cores": 0,
         "universo": 0,
     }
+    session.modified = True
 
 def escolher_palavra_específica(palavra, cor):
-    var_frutas = 644
-    id_nicho = 1
 
 
     palavra_escolhida = palavra
@@ -33,10 +39,6 @@ def escolher_palavra_específica(palavra, cor):
 
 
     return silabas_escolhidas_finais
-
-
-
-#def pegar_lista
 
 @flask.route('/')
 def home():
@@ -59,9 +61,11 @@ def puzzle_completo():
 
     puzzle = int(data.get('puzzle', 0))
     nicho = int(data.get('nicho', 0))
+    formedWord = data.get('palavra')
 
     session['puzzle'] = puzzle
     session['ultimo_nicho'] = nicho
+    session['ultima_palavra'] = formedWord
 
     mapa = {
         1: 'frutas',
@@ -73,55 +77,147 @@ def puzzle_completo():
     session['progresso'][mapa[nicho]] += 1
     session.modified = True
 
+    limites = {
+        1: 25,  # frutas
+        2: 25,  # animais
+        3: 25,  # cores
+        4: 50   # universo
+    }
+
+    if session['progresso'][mapa[nicho]] >= limites[nicho]:
+
+        return jsonify({
+            "success": True,
+            "redirect": f"/nicho_completo/{nicho}"
+        }), 200
+
     return jsonify({
-        "success": True
+        "success": True,
+        "redirect": "/acerto"
     }), 200
 
-@flask.route('/acerto')
-def tela_acerto():
 
-    id_nicho = session.get('ultimo_nicho', 1)
+@flask.route('/proxima')
+def proxima():
+
+    nicho = session.get('ultimo_nicho', 1)
+
+    return redirect(
+        url_for(
+            'mostrar_nicho',
+            num=nicho
+        )
+    )
+
+@flask.route('/acerto')
+def acerto():
 
     return render_template(
         'acerto.html',
-        id_nicho=id_nicho
+        formedWord=session.get('ultima_palavra', ''),
+        num=session.get('ultimo_nicho')
     )
 
+@flask.route('/nicho_completo/<int:num>')
+def nicho_completo(num):
+
+    nomes = {
+        1: 'Frutas',
+        2: 'Animais',
+        3: 'Cores',
+        4: 'Universo'
+    }
+
+    return render_template(
+        'nicho_completo.html',
+        nome_nicho=nomes[num],
+        num=num
+    )
+
+
+
+@flask.route('/reiniciar_nicho/<int:num>')
+def reiniciar_nicho(num):
+
+    mapa = {
+        1: 'frutas',
+        2: 'animais',
+        3: 'cores',
+        4: 'universo'
+    }
+
+    session['progresso'][mapa[num]] = 0
+    session.modified = True
+
+    return redirect(
+        url_for(
+            'mostrar_nicho',
+            num=str(num)
+        )
+    )
 
 @flask.route('/nicho/<string:num>')
 def mostrar_nicho(num):
 
     var = 0
     id_palavra = 0
+    var_fundo = ""
+    
 
     if num == '1':
         var = 644
         id_palavra = session['progresso']['frutas']
+        var_fundo = url_for('static', filename='uploads/Tela_frutas.png')
 
     elif num == '2':
         var = 669
         id_palavra = session['progresso']['animais']
+        var_fundo = url_for('static', filename='uploads/Tela_animais.png')
 
     elif num == '3':
         var = 694
         id_palavra = session['progresso']['cores']
+        var_fundo = url_for('static', filename='uploads/Tela_cores2.png')
 
     elif num == '4':
         var = 719
         id_palavra = session['progresso']['universo']
+        var_fundo = url_for('static', filename='uploads/Tela_universo2.png')
 
     id_nicho = int(num)
 
-    palavra = model.pegar_palavra_por_id(
+    resultado = model.pegar_palavra_por_id(
         id_nicho,
         var,
         id_palavra
-    )[0]
+    )
+
+    if not resultado:
+
+        return redirect(
+            url_for(
+                'nicho_completo',
+                num=id_nicho
+            )
+        )
+
+    palavra = resultado[0]
 
     var_palavra = palavra['palavra']
     var_palavra2 = palavra['palavra'].lower()
-    var_imagem = palavra['img']
     var_cor = palavra['cor']
+    lista_imagens = []
+
+    for i in range(id_palavra, id_palavra + 4):
+        try:
+            objeto = model.pegar_palavra_por_id(id_nicho, var, i)[0]
+            var_imagem = objeto['img']
+            lista_imagens.append(var_imagem)
+
+        except IndexError:
+            lista_imagens.append('/static/uploads/vazio.png')
+
+    var_imagem = lista_imagens[0]
 
     silabas_específicas = []
 
@@ -161,11 +257,13 @@ def mostrar_nicho(num):
         silabas=silabas,
         silabas_específicas=silabas_específicas,
         var_imagem=var_imagem,
+        var_fundo=var_fundo,
         var_palavra=var_palavra,
         var_palavra2=var_palavra2,
         var_cor=var_cor,
         puzzle_id=puzzle_id,
-        id_nicho=id_nicho
+        id_nicho=id_nicho,
+        lista_imagens=lista_imagens
     )
 
 @flask.route('/progresso')
@@ -175,11 +273,6 @@ def progresso():
 @flask.route('/principal')
 def principal():
     return render_template('principal.html')
-
-# def run():
-#     flask.run(debug=True)
-
-# run()
 
 def run():
     port = int(os.environ.get("PORT", 10000))

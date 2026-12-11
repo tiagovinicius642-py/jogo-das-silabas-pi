@@ -4,21 +4,10 @@ import psycopg2
 import psycopg2.extras
 from psycopg2 import sql
 
-HOST = "localhost"
-PORT = "5432"
-DB_NAME = "jogo_das_silabas"
-USER = "postgres"
-PASSWORD = "postgres"
+DATABASE_URL = "postgresql://neondb_owner:npg_Phc2rxpHna8A@ep-solitary-queen-ava9cl1a-pooler.c-11.us-east-1.aws.neon.tech/jogo-das-s%C3%ADlabas?sslmode=require&channel_binding=require"
 
-# Conexão com o banco
 def get_conn():
-    return psycopg2.connect(
-        host=HOST,
-        port=PORT,
-        dbname=DB_NAME,
-        user=USER,
-        password=PASSWORD
-    )
+    return psycopg2.connect(DATABASE_URL)
 
 def comando(comando):
     conn = get_conn()
@@ -39,9 +28,12 @@ def pegar_palavras_nicho(id_nicho):
 def pegar_palavra_por_id(id_nicho, var_index, var_id_palavra):
     return comando(f"SELECT * FROM palavras where id_nicho = {id_nicho} and id_palavra = {var_index + var_id_palavra};")
 
-#print(pegar_palavras_nicho(2))
+#print(pegar_palavra_por_id(2, 669, 0))
 
-
+ #[[RealDictRow({'id_palavra': 669, 'id_nicho': 2, 'palavra': 'Cachorro', 'silaba': 'ca&chor&ro', 'cor': '#fdb257', 'img': '/static/uploads/cachorro.png'})], 
+ #[RealDictRow({'id_palavra': 670, 'id_nicho': 2, 'palavra': 'Gato', 'silaba': 'ga&to', 'cor': '#edb385', 'img': '/static/uploads/gato.png'})], 
+ #[RealDictRow({'id_palavra': 671, 'id_nicho': 2, 'palavra': 'Cavalo', 'silaba': 'ca&va&lo', 'cor': '#c05e04', 'img': '/static/uploads/cavalo.png'})], 
+ #[RealDictRow({'id_palavra': 672, 'id_nicho': 2, 'palavra': 'Vaca', 'silaba': 'va&ca', 'cor': '#faf7eb', 'img': '/static/uploads/vaca.png'})]]
 
 
 

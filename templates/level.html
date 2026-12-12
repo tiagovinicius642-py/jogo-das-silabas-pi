@@ -720,6 +720,70 @@ button {
 
             } else {
 
+                try {
+
+                    fetch("/puzzle_errado", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            puzzle: targetId,
+                            nicho: IdNicho,
+                            palavra: formedWord
+                        })
+
+                    })
+
+                    .then(response => {
+
+                        console.log("Status HTTP:", response.status);
+
+                        if (!response.ok) {
+
+                            throw new Error("Erro HTTP: " + response.status);
+
+                        }
+
+                        return response.json();
+
+                    })
+
+                    .then(data => {
+
+                        console.log("Resposta do Flask:", data);
+
+                        if (data.success) {
+
+                            window.location.href = data.redirect;
+
+                        } else {
+
+                            alert("Erro no servidor: " + (data.message || "Desconhecido"));
+
+                        }
+
+                    })
+
+                    .catch(error => {
+
+                        console.error("Erro na comunicação:", error);
+
+                        alert("Erro na comunicação com o servidor. Tente novamente mais tarde.");
+
+                    });
+
+                } catch (error) {
+
+                    console.error("Erro inesperado:", error);
+
+                    alert("Ocorreu um erro inesperado. Tente novamente mais tarde.");
+
+                }
+
                 //alert('A palavra formada está incorreta. Tente novamente! ' + formedWord);
 
             }

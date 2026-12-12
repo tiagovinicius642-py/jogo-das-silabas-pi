@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d62839">
+<title>Resposta Incorreta</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+:root{
+    --erro-claro:#ffccd4;
+    --erro-medio:#ff7180;
+    --erro-forte:#d62839;
+    --erro-escuro:#8a1326;
+    --branco:#fff;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:0;
+    background:#242424;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+.tela{
+    position:relative;
+    isolation:isolate;
+    width:min(100vw,310px);
+    height:min(100dvh,670px);
+    min-height:520px;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+}
+
+.resultado--erro{
+    background:
+    radial-gradient(
+        ellipse at center,
+        #fff3f4 0%,
+        #ffd3da 35%,
+        #ff8694 68%,
+        #d62839 100%
+    );
+}
+
+.tela::before{
+    content:"";
+    position:absolute;
+    inset:-35%;
+    z-index:-1;
+
+    background:
+    repeating-conic-gradient(
+        from -8deg at 50% 50%,
+        rgba(255,255,255,.18) 0deg 11deg,
+        transparent 11deg 22deg
+    );
+
+    opacity:.55;
+}
+
+.conteudo{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:82px 18px 28px;
+    position:relative;
+}
+
+.mensagem{
+    width:100%;
+    text-align:center;
+}
+
+.mensagem h1{
+
+    color:white;
+    font-size:44px;
+    font-weight:1000;
+    line-height:1;
+
+    filter:
+        drop-shadow(0 -5px 0 #b5152e)
+        drop-shadow(0 5px 0 #b5152e)
+        drop-shadow(5px 0 0 #b5152e)
+        drop-shadow(-5px 0 0 #b5152e);
+
+    text-shadow:
+        0 4px 0 rgba(0,0,0,.12);
+}
+
+.mensagem p{
+    margin-top:8px;
+    font-size:14px;
+    font-weight:900;
+    color:var(--erro-escuro);
+}
+
+.imagem-area{
+    width:190px;
+    height:190px;
+    margin-top:30px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.imagem-fallback{
+
+    font-size:110px;
+    line-height:1;
+
+    filter:
+        drop-shadow(0 6px 8px rgba(0,0,0,.18));
+}
+
+.nome-elemento{
+
+    background:#d62839;
+    color:white;
+
+    font-size:18px;
+    font-weight:bold;
+    text-transform:uppercase;
+
+    padding:8px 25px;
+
+    border-radius:12px;
+    border:2px solid white;
+
+    text-align:center;
+    width:fit-content;
+    min-width:115px;
+    margin:15px auto;
+
+    text-shadow:
+        1px 2px 2px #76121d;
+
+    box-shadow:
+        0 3px 3px rgba(0,0,0,.2);
+}
+
+.descricao{
+
+    max-width:250px;
+    text-align:center;
+
+    margin-top:10px;
+
+    font-size:15px;
+    line-height:1.4;
+
+    color:#5e2028;
+    font-weight:700;
+}
+
+.botao{
+
+    margin-top:25px;
+
+    min-height:46px;
+
+    border:0;
+    border-radius:24px;
+
+    padding:0 22px;
+
+    background:#d62839;
+    color:white;
+
+    font-size:15px;
+    font-weight:900;
+
+    cursor:pointer;
+
+    box-shadow:
+        0 4px 0 rgba(0,0,0,.13),
+        0 5px 9px rgba(0,0,0,.12);
+
+    transition:transform .12s ease;
+}
+
+.botao:active{
+    transform:translateY(2px) scale(.98);
+}
+
+.botao span{
+    margin-left:5px;
+    font-size:17px;
+}
+
+.decoracao{
+    position:absolute;
+    color:#e11d48;
+    font-size:35px;
+    text-shadow:
+        0 2px 3px rgba(0,0,0,.15);
+}
+
+.decoracao-1{
+    top:10%;
+    left:5%;
+}
+
+.decoracao-2{
+    top:18%;
+    right:7%;
+}
+
+.decoracao-3{
+    bottom:16%;
+    left:8%;
+}
+
+.decoracao-4{
+    bottom:22%;
+    right:6%;
+}
+
+@media(max-height:560px){
+
+    .conteudo{
+        padding-top:35px;
+    }
+
+    .imagem-area{
+        width:145px;
+        height:145px;
+        margin-top:15px;
+    }
+
+    .botao{
+        margin-top:15px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="tela resultado--erro">
+
+    <div class="decoracao decoracao-1">❌</div>
+    <div class="decoracao decoracao-2">⚠️</div>
+    <div class="decoracao decoracao-3">❌</div>
+    <div class="decoracao decoracao-4">⚠️</div>
+
+    <section class="conteudo">
+
+        <header class="mensagem">
+            <h1>OPS!</h1>
+            <p>VOCÊ ERROU!</p>
+        </header>
+
+        <div class="imagem-area">
+
+            <div
+                class="imagem-fallback"
+                aria-hidden="true">
+
+                ❌
+
+            </div>
+
+        </div>
+
+        <div class="nome-elemento">
+            TENTE NOVAMENTE
+        </div>
+
+        <div class="descricao">
+            A palavra formada não corresponde à imagem apresentada.
+            Observe com atenção e tente outra vez.
+        </div>
+
+        <button
+            class="botao"
+            type="button"
+            onclick="location.href='{{ url_for('mostrar_nicho', num=num) }}'">
+
+            TENTAR NOVAMENTE
+            <span>↺</span>
+
+        </button>
+
+    </section>
+
+</main>
+
+</body>
+</html>

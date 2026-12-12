@@ -6,13 +6,11 @@ from datetime import timedelta
 
 flask = Flask(__name__)
 # Em produção, use uma variável de ambiente; para testes locais, pode usar uma string fixa
-#flask.secret_key = os.environ.get("SECRET_KEY", "uma-chave-secreta-fixa-para-dev")
-flask.secret_key = os.environ["SECRET_KEY"]
+flask.secret_key = os.environ.get("SECRET_KEY", "uma-chave-secreta-fixa-para-dev")
 
 flask.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=3650)
 flask.config['SESSION_COOKIE_HTTPONLY'] = True
 flask.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
-flask.config['SESSION_COOKIE_SECURE'] = True
 
 @flask.before_request
 def inicializar_progresso():
@@ -28,20 +26,6 @@ def inicializar_progresso():
     }
     session.modified = True
 
-def escolher_palavra_específica(palavra, cor):
-
-
-    palavra_escolhida = palavra
-
-    silabas_escolhidas = palavra_escolhida.split("&")
-
-    cor_escolhida = cor
-
-    silabas_escolhidas_finais = [(silaba, cor_escolhida,  ) for silaba in silabas_escolhidas]
-
-
-    return silabas_escolhidas_finais
-
 @flask.route('/')
 def home():
     return render_template('home.html')
@@ -49,6 +33,51 @@ def home():
 @flask.route('/temas')
 def temas():
     return render_template('temas.html')
+
+@flask.route('/proxima')
+def proxima():
+
+    nicho = session.get('ultimo_nicho', 1)
+
+    return redirect(
+        url_for(
+            'mostrar_nicho',
+            num=nicho
+        )
+    )
+
+@flask.route('/acerto')
+def acerto():
+
+    return render_template(
+        'acerto.html',
+        formedWord=session.get('ultima_palavra', ''),
+        num=session.get('ultimo_nicho')
+    )
+
+@flask.route('/erro')
+def erro():
+
+    return render_template(
+        'erro.html',
+        num=session.get('ultimo_nicho')
+    )
+
+@flask.route('/nicho_completo/<int:num>')
+def nicho_completo(num):
+
+    nomes = {
+        1: 'Frutas',
+        2: 'Animais',
+        3: 'Cores',
+        4: 'Universo'
+    }
+
+    return render_template(
+        'nicho_completo.html',
+        nome_nicho=nomes[num],
+        num=num
+    )
 
 @flask.route('/puzzle_completo', methods=['POST'])
 def puzzle_completo():
@@ -98,45 +127,25 @@ def puzzle_completo():
         "redirect": "/acerto"
     }), 200
 
+@flask.route('/puzzle_errado', methods=['POST'])
+def puzzle_errado():
 
-@flask.route('/proxima')
-def proxima():
+    data = request.get_json()
 
-    nicho = session.get('ultimo_nicho', 1)
+    if not data:
+        return jsonify({
+            "success": False,
+            "message": "Nenhum dado recebido"
+        }), 400
+    
+    nicho = int(data.get('nicho', 0))
+    session['ultimo_nicho'] = nicho
+    session.modified = True
 
-    return redirect(
-        url_for(
-            'mostrar_nicho',
-            num=nicho
-        )
-    )
-
-@flask.route('/acerto')
-def acerto():
-
-    return render_template(
-        'acerto.html',
-        formedWord=session.get('ultima_palavra', ''),
-        num=session.get('ultimo_nicho')
-    )
-
-@flask.route('/nicho_completo/<int:num>')
-def nicho_completo(num):
-
-    nomes = {
-        1: 'Frutas',
-        2: 'Animais',
-        3: 'Cores',
-        4: 'Universo'
-    }
-
-    return render_template(
-        'nicho_completo.html',
-        nome_nicho=nomes[num],
-        num=num
-    )
-
-
+    return jsonify({
+        "success": True,
+        "redirect": "/erro"
+    }), 200
 
 @flask.route('/reiniciar_nicho/<int:num>')
 def reiniciar_nicho(num):
